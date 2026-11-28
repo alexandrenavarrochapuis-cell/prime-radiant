@@ -9,11 +9,45 @@ interface PresencePayload {
   year: number;
 }
 
+const PEER_ID_KEY = 'prime_radiant_commander_id';
+const SERVER_URL_KEY = 'prime_radiant_sector_server_url';
+
+function getPersistentCommanderId(): string {
+  try {
+    const existing = window.localStorage.getItem(PEER_ID_KEY);
+    if (existing) return existing;
+    const created = `cmd-${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(PEER_ID_KEY, created);
+    return created;
+  } catch {
+    return `cmd-${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+function getInitialServerUrl(): string {
+  const param = new URLSearchParams(window.location.search).get('server');
+  if (param) {
+    try {
+      window.localStorage.setItem(SERVER_URL_KEY, param);
+    } catch {
+      // Ignore storage error
+    }
+    return param;
+  }
+  try {
+    const saved = window.localStorage.getItem(SERVER_URL_KEY);
+    if (saved) return saved;
+  } catch {
+    // Ignore storage error
+  }
+  const envUrl = import.meta.env.VITE_SECTOR_SERVER_URL as string | undefined;
+  if (envUrl) return envUrl;
+  return window.location.hostname === 'localhost' ? 'ws://localhost:8787' : '';
+}
+
 export function useMultiplayerSector(localCiv: PresencePayload) {
-  const peerIdRef = useRef<string>(`cmd-${Math.random().toString(36).slice(2, 8)}`);
-  const [serverUrl, setServerUrl] = useState<string>(() =>
-    window.location.hostname === 'localhost' ? 'ws://localhost:8787' : ''
-  );
+  const peerIdRef = useRef<string>(getPersistentCommanderId());
+  const [serverUrl, setServerUrl] = useState<string>(getInitialServerUrl);
   const [connectionState, setConnectionState] = useState<'local_mesh' | 'connecting' | 'connected' | 'error'>(
     'local_mesh'
   );
@@ -22,7 +56,7 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
     {
       id: 'sys-welcome',
       sender: 'GALACTIC MESH',
-      text: 'Shared Galaxy telemetry active. Rival sovereigns & peer commanders sync via Sector Mesh.',
+      text: 'Shared Galaxy telemetry active. Connect a Railway/Render Sector Server URL for 24/7 global multiplayer.',
       kind: 'diplomacy',
       timestamp: Date.now(),
     },
@@ -34,10 +68,13 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
   latestCivRef.current = localCiv;
 
   const pushMessage = useCallback((msg: GalacticMessage) => {
-    setMessages((prev) => [msg, ...prev].slice(0, 32));
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === msg.id)) return prev;
+      return [msg, ...prev].slice(0, 40);
+    });
   }, []);
 
-  // Cross-tab instant BroadcastChannel peer sync (works offline & across browser tabs!)
+  // Cross-tab instant BroadcastChannel peer sync
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
     const ch = new BroadcastChannel('prime_radiant_sector_mesh');
@@ -50,10 +87,7 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
         const p = data.payload as PresencePayload;
         setPeers((prev) => {
           const filtered = prev.filter((x) => x.id !== p.id);
-          return [
-            ...filtered,
-            { ...p, status: 'online', lastSeen: Date.now() },
-          ];
+          return [...filtered, { ...p, status: 'online', lastSeen: Date.now() }];
         });
       } else if (data.type === 'chat') {
         pushMessage(data.payload as GalacticMessage);
@@ -67,7 +101,6 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
         senderId: peerIdRef.current,
         payload: { ...cur, id: peerIdRef.current },
       });
-      setPeers((prev) => prev.filter((p) => Date.now() - p.lastSeen < 12000));
     }, 3000);
 
     return () => {
@@ -79,8 +112,19 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
 
   const connectServer = useCallback(
     (url: string) => {
-      const clean = url.trim();
+      let clean = url.trim();
+      // Auto-upgrade https:// -> wss:// and http:// -> ws:// if user pastes a Render/Railway web URL
+      if (clean.startsWith('https://')) clean = 'wss://' + clean.slice('https://'.length);
+      else if (clean.startsWith('http://')) clean = 'ws://' + clean.slice('http://'.length);
+
       setServerUrl(clean);
+      try {
+        if (clean) window.localStorage.setItem(SERVER_URL_KEY, clean);
+        else window.localStorage.removeItem(SERVER_URL_KEY);
+      } catch {
+        // Ignore storage error
+      }
+
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
@@ -107,7 +151,7 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
           pushMessage({
             id: `conn-${Date.now()}`,
             sender: 'SECTOR SERVER',
-            text: `Connected to authoritative Sector Mesh (${clean}).`,
+            text: `Connected to persistent Sector Mesh (${clean}).`,
             kind: 'diplomacy',
             timestamp: Date.now(),
           });
@@ -145,7 +189,15 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
     [pushMessage]
   );
 
-  // Send periodic presence heartbeat when connected to WebSocket server
+  // Auto-connect on startup if a non-localhost server URL was saved or passed via ?server=
+  useEffect(() => {
+    if (serverUrl && !serverUrl.includes('localhost')) {
+      connectServer(serverUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Periodic presence heartbeat
   useEffect(() => {
     if (connectionState !== 'connected') return;
     const id = window.setInterval(() => {
