@@ -11,6 +11,7 @@ interface PresencePayload {
 
 const PEER_ID_KEY = 'prime_radiant_commander_id';
 const SERVER_URL_KEY = 'prime_radiant_sector_server_url';
+const DEFAULT_RAILWAY_WSS = 'wss://prime-radiant-sector-mesh-production.up.railway.app';
 
 function getPersistentCommanderId(): string {
   try {
@@ -42,7 +43,7 @@ function getInitialServerUrl(): string {
   }
   const envUrl = import.meta.env.VITE_SECTOR_SERVER_URL as string | undefined;
   if (envUrl) return envUrl;
-  return window.location.hostname === 'localhost' ? 'ws://localhost:8787' : '';
+  return window.location.hostname === 'localhost' ? 'ws://localhost:8787' : DEFAULT_RAILWAY_WSS;
 }
 
 export function useMultiplayerSector(localCiv: PresencePayload) {
@@ -233,6 +234,12 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
     [pushMessage]
   );
 
+  const sendStarClaim = useCallback((systemId: string) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'claim_star', payload: { systemId } }));
+    }
+  }, []);
+
   return {
     peerId: peerIdRef.current,
     serverUrl,
@@ -241,5 +248,6 @@ export function useMultiplayerSector(localCiv: PresencePayload) {
     messages,
     connectServer,
     sendBroadcast,
+    sendStarClaim,
   };
 }

@@ -184,7 +184,11 @@ export function App() {
                   onResearchTech={store.researchTech}
                   onLaunchExodus={store.launchExodus}
                   onCommissionCruiser={store.commissionCruiser}
-                  onClaimStar={store.claimStarSystem}
+                  onClaimStar={(sysId) => {
+                    store.claimStarSystem(sysId);
+                    mesh.sendStarClaim(sysId);
+                    mesh.sendBroadcast(`Locked Wormhole Conduit to ${sysId.toUpperCase()}.`, 'diplomacy');
+                  }}
                   onClaimGalaxy={store.claimGalaxyNode}
                   onProposeTrade={(id) => {
                     store.proposeTradePact(id);

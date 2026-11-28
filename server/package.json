@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Authoritative WebSocket Sector Mesh server for PRIME RADIANT persistent multiplayer galaxies.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node index.mjs"
   },
