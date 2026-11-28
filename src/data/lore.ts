@@ -1,4 +1,4 @@
-import { DoctrineInfo, EncyclopediaEntry, SeldonCrisisChoice } from '../types/game';
+import { DoctrineInfo, EncyclopediaEntry } from '../types/game';
 
 export const DOCTRINES: DoctrineInfo[] = [
   {
@@ -123,111 +123,32 @@ export const ENCYCLOPEDIA: Record<string, EncyclopediaEntry> = {
     subtitle: 'Psychohistorical Singularity — Galactic Rim',
     scienceTier: 'Frontier Physics',
     summary:
-      'Live Quantum-AI statistical modeling detects an unavoidable socio-economic collision across 42 nearby player civilizations. Military force alone carries a 71% risk of triggering Imperial Entropy.',
+      'Live Quantum-AI statistical modeling detects an unavoidable socio-economic collision across nearby player and rival civilizations. Military force alone spikes Imperial Entropy.',
     realScience:
       'Inspired directly by Isaac Asimov\'s Foundation trilogy: modeling billions of interacting human agents via statistical mechanics, game theory, and nonlinear network dynamics.',
     gameplayRole:
-      'Open the Crisis Card to steer your civilization via Scientific Monopoly, Merchant Trade Leverage, Covert Second-Foundation Nudges, or Total War.',
+      'Open the Seldon Crisis Modal to steer your civilization across all 6 Asimovian Eras—from Scientific Monopoly to the Mule Black Swan.',
     metrics: [
-      { label: 'Convergence Window', value: '62h Slow-Burn' },
-      { label: 'Affected Pop.', value: '18.4 Billion' },
-      { label: 'Entropy Risk', value: 'CRITICAL' },
+      { label: 'Convergence Window', value: 'Slow-Burn Era Chain' },
+      { label: 'Affected Pop.', value: '18.4 Billion+' },
+      { label: 'Entropy Risk', value: 'LIVE SIMULATED' },
+    ],
+  },
+  intergalactic_bridge: {
+    id: 'intergalactic_bridge',
+    title: 'Primordial Intergalactic Bridge',
+    subtitle: 'Local Group Cosmic Web (2.54 Mly+)',
+    scienceTier: 'Frontier Physics',
+    summary:
+      'Colossal spacetime conduits anchored to primordial cosmological filaments linking the Milky Way to Andromeda (M31), Triangulum (M33), and the Virgo Supercluster.',
+    realScience:
+      'Powered by Exotic Negative Energy harvested via rotating Kerr-Penrose black-hole arrays—solving intergalactic distances without violating local light-speed causality.',
+    gameplayRole:
+      'Research Primordial Intergalactic Bridges (Quantum Tier 4) to colonize extra-galactic worlds for unlimited expansion.',
+    metrics: [
+      { label: 'Andromeda Span', value: '2.54 Million ly' },
+      { label: 'Power Source', value: 'Kerr-Penrose Arrays' },
+      { label: 'Expansion Limit', value: 'UNLIMITED' },
     ],
   },
 };
-
-export const SELDON_CRISIS_CHOICES: SeldonCrisisChoice[] = [
-  {
-    id: 'science',
-    title: 'I. The Hardin Protocol (Scientific Monopoly)',
-    pillar: 'Book 1 — Foundation · Knowledge Leverage',
-    description:
-      'License closed-loop fusion maintenance and Quantum-AI diagnostics to encircling frontier warlords—embedded with remote stewardship locks. Their own worlds become dependent on your technicians.',
-    stabilityDelta: +9.4,
-    darkAgeDelta: -11.0,
-    alloysDelta: +260,
-    quantumDelta: +95,
-    tags: [
-      { label: '+9.4% Psychohistory Stability', tone: 'pos' },
-      { label: '-11% Dark Age Risk', tone: 'pos' },
-      { label: '+95 QF · Asimov Canonical Path', tone: 'gold' },
-    ],
-    epilogue:
-      'Probability vectors shift to luminous gold. The encircling kingdoms dare not attack the sole keepers of their reactors—peace holds without a single relativistic volley.',
-  },
-  {
-    id: 'trade',
-    title: 'II. The Mallow Gambit (Merchant Princes)',
-    pillar: 'Book 1 — Foundation · Economic Hegemony',
-    description:
-      'Cut Wormhole Aperture toll tariffs for neutral traders while quietly cornering exotic Casimir-matter supply chains. Make war financially suicidal for the rival coalition.',
-    stabilityDelta: +6.8,
-    darkAgeDelta: -7.5,
-    alloysDelta: +680,
-    quantumDelta: +45,
-    tags: [
-      { label: '+680 kt Trade Surplus', tone: 'pos' },
-      { label: '+6.8% Stability', tone: 'pos' },
-      { label: 'Economic Chokehold', tone: 'gold' },
-    ],
-    epilogue:
-      'Silver-blue trade filaments surge across the Rim. Rival governors defect to your Wormhole Exchange before their admirals can mobilize.',
-  },
-  {
-    id: 'covert',
-    title: 'III. The Hidden Equation (Second Foundation Nudge)',
-    pillar: 'Book 3 — Second Foundation · Covert Equilibrium',
-    description:
-      'Deploy undetectable algorithmic nudges across interstellar quantum-comms relays to fracture the enemy coalition\'s internal consensus from within.',
-    stabilityDelta: +12.2,
-    darkAgeDelta: -14.0,
-    alloysDelta: -120,
-    quantumDelta: +150,
-    tags: [
-      { label: '+12.2% Stability', tone: 'pos' },
-      { label: '+150 QF Synthesis', tone: 'gold' },
-      { label: '-120 kt Covert Ops Cost', tone: 'neg' },
-    ],
-    epilogue:
-      'No public treaty is signed—yet three border lords mysteriously recall their fleets. The Prime Radiant returns to razor-thin equilibrium.',
-  },
-  {
-    id: 'war',
-    title: 'IV. Relativistic Preemption (Total War)',
-    pillar: 'Human Nature · Brute Force Conquest',
-    description:
-      'Launch an immediate 3D fleet offensive through the Proxima Aperture to shatter rival Dyson collectors and annex their colonies by force.',
-    stabilityDelta: -8.5,
-    darkAgeDelta: +13.5,
-    alloysDelta: +900,
-    quantumDelta: +30,
-    tags: [
-      { label: '+900 kt War Spoils', tone: 'gold' },
-      { label: '-8.5% Psychohistory Stability', tone: 'neg' },
-      { label: '+13.5% Dark Age Risk', tone: 'neg' },
-    ],
-    epilogue:
-      'Crimson shockwaves ripple across the Prime Radiant. You seize the Rim worlds, but thermal scars and colonial unrest spike Imperial Entropy across neighboring sectors.',
-  },
-];
-
-export interface RealStarNode {
-  id: string;
-  name: string;
-  catalog: string;
-  distanceLy: number;
-  spectral: string;
-  faction: 'Foundation' | 'Solar Cradle' | 'Merchant League' | 'Outer Empire' | 'Uncharted';
-  color: string;
-  pos: [number, number, number];
-}
-
-export const REAL_STAR_NODES: RealStarNode[] = [
-  { id: 'sol', name: 'Sol (Earth 2035)', catalog: 'G2V · Origin', distanceLy: 0, spectral: 'G2V', faction: 'Solar Cradle', color: '#fde68a', pos: [0, 0.2, 6.2] },
-  { id: 'proxima', name: 'Alpha Centauri / Proxima', catalog: 'M5.5Ve · First Gate', distanceLy: 4.24, spectral: 'M5V', faction: 'Foundation', color: '#38bdf8', pos: [4.8, 0.35, 8.6] },
-  { id: 'tau_ceti', name: 'Tau Ceti', catalog: 'G8V · Trade Hub', distanceLy: 11.9, spectral: 'G8V', faction: 'Merchant League', color: '#2dd4bf', pos: [-5.4, 0.3, 9.2] },
-  { id: 'trappist', name: 'TRAPPIST-1', catalog: 'M8V · 7 Worlds', distanceLy: 40.7, spectral: 'M8V', faction: 'Foundation', color: '#60a5fa', pos: [10.2, 0.4, 4.1] },
-  { id: 'sirius', name: 'Sirius Binary', catalog: 'A1V · Dyson Foundry', distanceLy: 8.6, spectral: 'A1V', faction: 'Merchant League', color: '#e0f2fe', pos: [-9.8, 0.25, 2.5] },
-  { id: 'vega', name: 'Vega Spire', catalog: 'A0V · Imperial Bastion', distanceLy: 25.0, spectral: 'A0V', faction: 'Outer Empire', color: '#c084fc', pos: [-7.5, 0.45, -7.8] },
-  { id: 'terminus', name: 'Terminus Rim (Crisis)', catalog: 'K1V · Seldon Node', distanceLy: 48200, spectral: 'K1V', faction: 'Uncharted', color: '#f59e0b', pos: [14.2, 0.3, -4.6] },
-];

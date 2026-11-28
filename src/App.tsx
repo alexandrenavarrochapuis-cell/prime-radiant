@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Clock, X } from 'lucide-react';
 import { ENCYCLOPEDIA } from './data/lore';
 import { PrimeRadiantEngine } from './engine/PrimeRadiantEngine';
+import { useMultiplayerSector } from './net/MultiplayerClient';
 import { useGameStore } from './state/useGameStore';
 import { BattleDoctrine, BattleTelemetry, ViewScale } from './types/game';
 import { TopTelemetryBar } from './components/TopTelemetryBar';
@@ -11,9 +12,11 @@ import { SeldonCrisisModal } from './components/SeldonCrisisModal';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import { FoundingModal } from './components/FoundingModal';
 import { CommandDrawer } from './components/CommandDrawer';
+import { MultiplayerModal } from './components/MultiplayerModal';
 
 const INITIAL_BATTLE: BattleTelemetry = {
   active: false,
+  targetSystemName: 'Proxima Aperture',
   doctrine: 'CONDUIT_DENIAL',
   followFlagship: false,
   foundationIntegrity: 100,
@@ -36,18 +39,31 @@ export function App() {
   const recordVictoryRef = useRef(store.recordBattleVictory);
   recordVictoryRef.current = store.recordBattleVictory;
 
+  const mesh = useMultiplayerSector({
+    id: 'local',
+    civName: store.state.civName,
+    ethos: store.state.ethos,
+    systemsCount: store.state.claimedSystems.length,
+    year: store.state.year,
+  });
+
   const initialScaleParam = new URLSearchParams(window.location.search).get('scale');
   const initialScale: ViewScale =
-    initialScaleParam === 'wormhole' || initialScaleParam === 'galaxy' ? initialScaleParam : 'earth';
+    initialScaleParam === 'wormhole' ||
+    initialScaleParam === 'galaxy' ||
+    initialScaleParam === 'intergalactic'
+      ? initialScaleParam
+      : 'earth';
 
   const [scale, setScale] = useState<ViewScale>(initialScale);
   const [battle, setBattle] = useState<BattleTelemetry>(INITIAL_BATTLE);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [crisisOpen, setCrisisOpen] = useState(false);
+  const [multiplayerOpen, setMultiplayerOpen] = useState(false);
   const [cinemaMode, setCinemaMode] = useState(false);
   const [drawerCollapsed, setDrawerCollapsed] = useState(false);
 
-  // Initialize Master Three.js 3D Engine with HDR Bloom
+  // Initialize Master Three.js 3D Engine with Selective HDR Bloom
   useEffect(() => {
     if (!viewportRef.current) return;
     const engine = new PrimeRadiantEngine(viewportRef.current, {
@@ -61,7 +77,7 @@ export function App() {
       engine.setScale(initialScale, true);
     }
     if (new URLSearchParams(window.location.search).get('battle') === '1') {
-      engine.startSkirmish();
+      engine.startSkirmish('Proxima Aperture');
     }
     return () => {
       engine.dispose();
@@ -69,20 +85,21 @@ export function App() {
     };
   }, []);
 
-  // Push live player progression into the 3D scenes (Orbital Ring growth, Drones, Cruisers, Claimed Stars!)
   useEffect(() => {
     engineRef.current?.syncVisualProgress(store.visualSync);
   }, [store.visualSync]);
 
-  // Keyboard shortcuts (1/2/3 for Scales, Esc to close modals)
+  // Keyboard shortcuts (1-4 for Cosmic Scales, Esc to close modals)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       if (e.key === '1') handleSelectScale('earth');
       else if (e.key === '2') handleSelectScale('wormhole');
       else if (e.key === '3') handleSelectScale('galaxy');
+      else if (e.key === '4') handleSelectScale('intergalactic');
       else if (e.key === 'Escape') {
         setCrisisOpen(false);
+        setMultiplayerOpen(false);
         setSelectedEntryId(null);
       }
     };
@@ -100,6 +117,14 @@ export function App() {
     engineRef.current?.setDoctrine(doc);
   };
 
+  const handleDeclareWarAndBattle = (rivalId: string, systemId: string, systemName: string) => {
+    store.declareWarOnRival(rivalId);
+    handleSelectScale('wormhole');
+    engineRef.current?.startSkirmish(systemName);
+    mesh.sendBroadcast(`Declared War! Fleets engaging over ${systemName}.`, 'war');
+    void systemId;
+  };
+
   const inspectedEntry = selectedEntryId ? ENCYCLOPEDIA[selectedEntryId] ?? null : null;
 
   return (
@@ -110,21 +135,23 @@ export function App() {
         <TopTelemetryBar
           state={store.state}
           totalDrones={store.economy.totalDrones}
+          peersOnline={mesh.peers.length + 1}
+          muleActive={store.state.muleActive}
           cinemaMode={cinemaMode}
           onToggleCinema={() => setCinemaMode((v) => !v)}
           onOpenCrisis={() => {
             if (scale !== 'galaxy') handleSelectScale('galaxy');
             setCrisisOpen(true);
           }}
+          onOpenMultiplayer={() => setMultiplayerOpen(true)}
         />
 
-        {/* Offline AI Regent Catch-Up Banner */}
         {store.offlineSummary && !cinemaMode && (
           <div className="offline-toast glass-panel-gold hud-interactive">
             <Clock size={14} color="#fbbf24" />
             <span style={{ fontSize: '11.5px' }}>
-              <strong>AI Regent Offline Report ({store.offlineSummary.elapsedMinutes}m):</strong> +
-              {store.offlineSummary.alloysGained} kt Alloys · +{store.offlineSummary.helium3Gained} He-3 · +
+              <strong>{store.offlineSummary.regentNote} ({store.offlineSummary.elapsedMinutes}m):</strong> +
+              {store.offlineSummary.alloysGained} kt · +{store.offlineSummary.helium3Gained} He-3 · +
               {store.offlineSummary.quantumGained} QF
             </span>
             <button type="button" className="icon-btn" onClick={store.dismissOfflineSummary}>
@@ -135,12 +162,11 @@ export function App() {
 
         {!cinemaMode && (
           <div className="middle-row">
-            {/* Left Playable Command Center OR Tactical Doctrine Arena */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '100%' }}>
               {scale === 'wormhole' && battle.active ? (
                 <TacticalDoctrinePanel
                   battle={battle}
-                  onStartSkirmish={() => engineRef.current?.startSkirmish()}
+                  onStartSkirmish={() => engineRef.current?.startSkirmish(battle.targetSystemName)}
                   onStopSkirmish={() => engineRef.current?.stopSkirmish()}
                   onSelectDoctrine={handleSelectDoctrine}
                   onToggleFollow={() => engineRef.current?.setFollowFlagship(!battle.followFlagship)}
@@ -150,6 +176,7 @@ export function App() {
                   scale={scale}
                   state={store.state}
                   rates={store.economy.rates}
+                  psychohistory={store.psychohistory}
                   seedArkProgress={store.economy.seedArkProgress}
                   collapsed={drawerCollapsed}
                   onToggleCollapse={() => setDrawerCollapsed((v) => !v)}
@@ -158,6 +185,17 @@ export function App() {
                   onLaunchExodus={store.launchExodus}
                   onCommissionCruiser={store.commissionCruiser}
                   onClaimStar={store.claimStarSystem}
+                  onClaimGalaxy={store.claimGalaxyNode}
+                  onProposeTrade={(id) => {
+                    store.proposeTradePact(id);
+                    mesh.sendBroadcast('Ratified a new Wormhole Conduit Trade Pact.', 'diplomacy');
+                  }}
+                  onLicenseTech={store.licenseTechToRival}
+                  onDeclareWar={handleDeclareWarAndBattle}
+                  onMakePeace={store.makePeaceWithRival}
+                  onSetRegentMode={store.setRegentMode}
+                  onRunCovertOp={store.runCovertOp}
+                  onFormFederation={store.formFederation}
                   onHarvestPulse={store.harvestOrbitalPulse}
                   onJumpScale={handleSelectScale}
                   onOpenCrisis={() => {
@@ -169,12 +207,11 @@ export function App() {
               )}
             </div>
 
-            {/* Right Panel: Tactical Launch Control on Wormhole OR Encyclopedia Inspector */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-end' }}>
               {scale === 'wormhole' && !battle.active && !inspectedEntry && (
                 <TacticalDoctrinePanel
                   battle={battle}
-                  onStartSkirmish={() => engineRef.current?.startSkirmish()}
+                  onStartSkirmish={() => engineRef.current?.startSkirmish('Proxima Aperture')}
                   onStopSkirmish={() => engineRef.current?.stopSkirmish()}
                   onSelectDoctrine={handleSelectDoctrine}
                   onToggleFollow={() => engineRef.current?.setFollowFlagship(!battle.followFlagship)}
@@ -192,12 +229,27 @@ export function App() {
 
       <SeldonCrisisModal
         open={crisisOpen}
-        resolvedOutcome={store.state.crisisOutcome}
+        currentCrisisIndex={store.state.currentCrisisIndex}
+        resolvedHistory={store.state.crisisHistory}
+        muleActive={store.state.muleActive}
         onClose={() => setCrisisOpen(false)}
         onChoose={(choice) => {
           store.resolveCrisis(choice);
           engineRef.current?.applyCrisisOutcome(choice.id);
+          mesh.sendBroadcast(`Resolved Seldon Crisis via ${choice.title}.`, 'crisis');
         }}
+      />
+
+      <MultiplayerModal
+        open={multiplayerOpen}
+        localCivName={store.state.civName}
+        serverUrl={mesh.serverUrl}
+        connectionState={mesh.connectionState}
+        peers={mesh.peers}
+        messages={mesh.messages}
+        onClose={() => setMultiplayerOpen(false)}
+        onConnectServer={mesh.connectServer}
+        onSendMessage={(txt) => mesh.sendBroadcast(txt, 'chat')}
       />
     </>
   );

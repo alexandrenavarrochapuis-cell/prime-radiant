@@ -51,6 +51,7 @@ export class WormholeTacticalScene {
 
   private wormholeCenter = new THREE.Vector3(5.6, 1.4, -2.2);
   private battleActive = false;
+  private targetSystemName = 'Proxima Aperture';
   private doctrine: BattleDoctrine = 'CONDUIT_DENIAL';
   private followFlagship = false;
   private elapsedBattle = 0;
@@ -107,15 +108,16 @@ export class WormholeTacticalScene {
     return this.followFlagship && this.battleActive;
   }
 
-  public startSkirmish(): void {
+  public startSkirmish(targetSystemName = 'Proxima Aperture'): void {
     this.clearFX();
     this.battleActive = true;
+    this.targetSystemName = targetSystemName;
     this.elapsedBattle = 0;
     this.conduitStability = 96;
     this.thermalLoad = 24;
     this.winner = 'none';
     this.log = [
-      'ALERT: Imperial Outer-Reach Armada emerging from Wormhole Aperture!',
+      `ALERT: Hostile fleet defending ${targetSystemName} emerging from Wormhole Aperture!`,
       `AI Fleet Regent deploying ${this.foundationFleetCount} vessels under ${this.doctrine.replace('_', ' ')}.`,
     ];
     this.spawnPeacefulOrBattleFleets(true);
@@ -622,6 +624,7 @@ export class WormholeTacticalScene {
 
     this.telemetryCallback({
       active: this.battleActive,
+      targetSystemName: this.targetSystemName,
       doctrine: this.doctrine,
       followFlagship: this.followFlagship,
       foundationIntegrity: Math.round((fHp / fMax) * 100),

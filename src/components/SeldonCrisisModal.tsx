@@ -1,31 +1,52 @@
+import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
-import { SELDON_CRISIS_CHOICES } from '../data/lore';
+import { SELDON_CRISES } from '../data/gameData';
 import { CrisisOutcome, SeldonCrisisChoice } from '../types/game';
 
 interface Props {
   open: boolean;
-  resolvedOutcome: CrisisOutcome;
+  currentCrisisIndex: number;
+  resolvedHistory: { era: number; title: string; outcome: Exclude<CrisisOutcome, 'pending'> }[];
+  muleActive: boolean;
   onClose: () => void;
   onChoose: (choice: SeldonCrisisChoice) => void;
 }
 
-export function SeldonCrisisModal({ open, resolvedOutcome, onClose, onChoose }: Props) {
+export function SeldonCrisisModal({
+  open,
+  currentCrisisIndex,
+  resolvedHistory,
+  muleActive,
+  onClose,
+  onChoose,
+}: Props) {
+  const [lastFeedback, setLastFeedback] = useState<string | null>(null);
+
   if (!open) return null;
 
-  const chosen = SELDON_CRISIS_CHOICES.find((c) => c.id === resolvedOutcome);
+  const crisis = SELDON_CRISES[currentCrisisIndex] ?? SELDON_CRISES[SELDON_CRISES.length - 1];
+  const alreadyDone = resolvedHistory.find((h) => h.era === crisis.era);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="glass-panel-gold crisis-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="glass-panel-gold crisis-modal"
+        style={
+          muleActive
+            ? { borderColor: 'rgba(244, 63, 94, 0.72)', boxShadow: '0 0 36px rgba(244, 63, 94, 0.25)' }
+            : undefined
+        }
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="panel-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <AlertTriangle size={20} color="#fbbf24" />
+            <AlertTriangle size={20} color={muleActive ? '#fb7185' : '#fbbf24'} />
             <div>
-              <div className="panel-eyebrow font-mono" style={{ color: '#fbbf24' }}>
-                PRIME RADIANT · PSYCHOHISTORY CONVERGENCE
+              <div className="panel-eyebrow font-mono" style={{ color: muleActive ? '#fb7185' : '#fbbf24' }}>
+                ERA {crisis.era} OF 6 · {crisis.bookRef.toUpperCase()}
               </div>
               <h2 className="panel-title font-display" style={{ fontSize: '18px' }}>
-                Seldon Crisis I: The Encirclement of Terminus
+                {crisis.title}
               </h2>
             </div>
           </div>
@@ -34,14 +55,45 @@ export function SeldonCrisisModal({ open, resolvedOutcome, onClose, onChoose }: 
           </button>
         </div>
 
-        <p style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: 1.55 }}>
-          Your Quantum-AI Psychohistory cores detect a 91.4% statistical convergence on the Galactic Rim. Four
-          militarized player border-kingdoms are running out of fusion maintenance capacity and now threaten to seize
-          your Wormhole Aperture by force. In the spirit of Isaac Asimov&apos;s <em>Foundation</em>, brute strength is
-          only one path—choose how your civilization bends the equations of history:
-        </p>
+        {/* Era Progress Pills */}
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {SELDON_CRISES.map((c) => {
+            const done = resolvedHistory.some((h) => h.era === c.era);
+            const active = c.era === crisis.era;
+            return (
+              <span
+                key={c.id}
+                className={`stat-tag ${done ? 'tag-pos' : active ? 'tag-gold' : ''}`}
+                style={
+                  !done && !active
+                    ? { background: 'rgba(15,23,42,0.7)', color: '#64748b', border: '1px solid rgba(148,163,184,0.2)' }
+                    : undefined
+                }
+              >
+                Era {c.era} {done ? '✓' : active ? '• Active' : ''}
+              </span>
+            );
+          })}
+        </div>
 
-        {chosen ? (
+        <p style={{ fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.55 }}>{crisis.briefing}</p>
+
+        {lastFeedback && (
+          <div
+            style={{
+              padding: '11px 13px',
+              borderRadius: '11px',
+              background: 'rgba(13, 148, 136, 0.16)',
+              border: '1px solid rgba(45, 212, 191, 0.45)',
+              fontSize: '12px',
+              color: '#ccfbf1',
+            }}
+          >
+            {lastFeedback}
+          </div>
+        )}
+
+        {alreadyDone ? (
           <div
             style={{
               padding: '14px',
@@ -55,32 +107,33 @@ export function SeldonCrisisModal({ open, resolvedOutcome, onClose, onChoose }: 
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5eead4', fontWeight: 700 }}>
               <CheckCircle2 size={18} />
-              <span>Executed: {chosen.title}</span>
+              <span>All 6 Asimovian Seldon Crises Mastered ({alreadyDone.outcome.toUpperCase()})</span>
             </div>
-            <p style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: 1.5 }}>{chosen.epilogue}</p>
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ marginTop: '6px' }}
-              onClick={onClose}
-            >
-              Observe Shifted 3D Prime Radiant Equations
+            <p style={{ fontSize: '12.5px', color: '#e2e8f0', lineHeight: 1.5 }}>
+              Humanity has crossed the 1,000-year Seldon threshold and opened the Intergalactic Cosmic Web. Continue
+              expanding across Andromeda, Triangulum, and Virgo!
+            </p>
+            <button type="button" className="btn-primary" onClick={onClose}>
+              Return to 3D Cosmic Command
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {SELDON_CRISIS_CHOICES.map((choice) => (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+            {crisis.choices.map((choice) => (
               <button
                 key={choice.id}
                 type="button"
                 className="choice-card"
-                onClick={() => onChoose(choice)}
+                onClick={() => {
+                  onChoose(choice);
+                  setLastFeedback(choice.epilogue);
+                }}
               >
                 <div className="panel-eyebrow font-mono" style={{ color: '#fde68a' }}>
                   {choice.pillar}
                 </div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc' }}>{choice.title}</div>
-                <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.45 }}>{choice.description}</div>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#f8fafc' }}>{choice.title}</div>
+                <div style={{ fontSize: '11.5px', color: '#cbd5e1', lineHeight: 1.45 }}>{choice.description}</div>
                 <div className="tag-row">
                   {choice.tags.map((t, i) => (
                     <span

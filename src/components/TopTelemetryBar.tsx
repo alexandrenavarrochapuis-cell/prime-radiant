@@ -1,15 +1,27 @@
-import { Activity, Cpu, Eye, EyeOff, Orbit, ShieldAlert, Zap } from 'lucide-react';
+import { Activity, Cpu, Eye, EyeOff, Orbit, Radio, ShieldAlert, Zap } from 'lucide-react';
 import { GameState } from '../types/game';
 
 interface Props {
   state: GameState;
   totalDrones: number;
+  peersOnline: number;
+  muleActive: boolean;
   cinemaMode: boolean;
   onToggleCinema: () => void;
   onOpenCrisis: () => void;
+  onOpenMultiplayer: () => void;
 }
 
-export function TopTelemetryBar({ state, totalDrones, cinemaMode, onToggleCinema, onOpenCrisis }: Props) {
+export function TopTelemetryBar({
+  state,
+  totalDrones,
+  peersOnline,
+  muleActive,
+  cinemaMode,
+  onToggleCinema,
+  onOpenCrisis,
+  onOpenMultiplayer,
+}: Props) {
   return (
     <header className="top-bar">
       <div className="glass-panel brand-pill hud-interactive">
@@ -17,12 +29,12 @@ export function TopTelemetryBar({ state, totalDrones, cinemaMode, onToggleCinema
         <div>
           <div className="brand-title font-display">PRIME RADIANT</div>
           <div className="brand-subtitle font-mono">
-            AD {state.year} · DAY {String(state.dayOfYear).padStart(3, '0')} · {state.civName}
+            AD {state.year} · DAY {String(state.dayOfYear).padStart(3, '0')} · {state.federationName || state.civName}
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
         {!cinemaMode && (
           <div className="glass-panel telemetry-strip hud-interactive">
             <div className="metric-item">
@@ -43,6 +55,14 @@ export function TopTelemetryBar({ state, totalDrones, cinemaMode, onToggleCinema
               <span className="metric-value font-mono">{Math.floor(state.resources.quantum).toLocaleString()} QF</span>
             </div>
 
+            {(state.resources.exotic > 0 || state.researchedTechs.includes('casimir_cavities')) && (
+              <div className="metric-item">
+                <Activity size={13} color="#c084fc" />
+                <span className="metric-label">Exotic</span>
+                <span className="metric-value font-mono">{Math.floor(state.resources.exotic)}</span>
+              </div>
+            )}
+
             <div className="metric-item">
               <Activity size={13} color={state.psychohistoryStability >= 75 ? '#2dd4bf' : '#f43f5e'} />
               <span className="metric-label">Swarms</span>
@@ -52,11 +72,30 @@ export function TopTelemetryBar({ state, totalDrones, cinemaMode, onToggleCinema
             <button
               type="button"
               className="slow-burn-badge"
+              style={
+                muleActive
+                  ? { background: 'rgba(244,63,94,0.22)', borderColor: '#fb7185', color: '#fecdd3', cursor: 'pointer' }
+                  : { cursor: 'pointer' }
+              }
               onClick={onOpenCrisis}
-              style={{ cursor: 'pointer' }}
             >
               <ShieldAlert size={12} />
-              {state.crisisOutcome === 'pending' ? 'Seldon Crisis' : `Crisis: ${state.crisisOutcome}`}
+              {muleActive ? 'MULE BLACK SWAN' : `Era ${state.currentCrisisIndex + 1}/6`}
+            </button>
+
+            <button
+              type="button"
+              className="slow-burn-badge"
+              style={{
+                background: 'rgba(56,189,248,0.14)',
+                borderColor: 'rgba(56,189,248,0.4)',
+                color: '#bae6fd',
+                cursor: 'pointer',
+              }}
+              onClick={onOpenMultiplayer}
+            >
+              <Radio size={12} />
+              Mesh ({peersOnline})
             </button>
           </div>
         )}

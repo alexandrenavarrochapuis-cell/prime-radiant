@@ -8,6 +8,7 @@ import { BattleDoctrine, BattleTelemetry, CrisisOutcome, ViewScale, VisualProgre
 import { EarthCradleScene } from './scenes/EarthCradleScene';
 import { WormholeTacticalScene } from './scenes/WormholeTacticalScene';
 import { PrimeRadiantGalaxyScene } from './scenes/PrimeRadiantGalaxyScene';
+import { IntergalacticCosmicScene } from './scenes/IntergalacticCosmicScene';
 
 export interface EngineCallbacks {
   onSelectObject: (encyclopediaId: string) => void;
@@ -29,6 +30,10 @@ const CAMERA_PRESETS: Record<ViewScale, { pos: THREE.Vector3; target: THREE.Vect
     pos: new THREE.Vector3(0.5, 20.5, 26.5),
     target: new THREE.Vector3(1.5, 0.0, 0.5),
   },
+  intergalactic: {
+    pos: new THREE.Vector3(4.0, 22.0, 32.0),
+    target: new THREE.Vector3(1.0, 1.0, -7.0),
+  },
 };
 
 export class PrimeRadiantEngine {
@@ -47,6 +52,7 @@ export class PrimeRadiantEngine {
   private earthScene: EarthCradleScene | null = null;
   private wormholeScene: WormholeTacticalScene | null = null;
   private galaxyScene: PrimeRadiantGalaxyScene | null = null;
+  private intergalacticScene: IntergalacticCosmicScene | null = null;
   private latestSync: VisualProgressSync | null = null;
   private starfield!: THREE.Points;
 
@@ -150,6 +156,10 @@ export class PrimeRadiantEngine {
       this.galaxyScene = new PrimeRadiantGalaxyScene();
       if (this.latestSync) this.galaxyScene.syncProgress(this.latestSync);
       this.scene.add(this.galaxyScene.group);
+    } else if (scale === 'intergalactic' && !this.intergalacticScene) {
+      this.intergalacticScene = new IntergalacticCosmicScene();
+      if (this.latestSync) this.intergalacticScene.syncProgress(this.latestSync);
+      this.scene.add(this.intergalacticScene.group);
     }
   }
 
@@ -158,6 +168,7 @@ export class PrimeRadiantEngine {
     this.earthScene?.syncProgress(sync);
     this.wormholeScene?.syncProgress(sync);
     this.galaxyScene?.syncProgress(sync);
+    this.intergalacticScene?.syncProgress(sync);
   }
 
   private buildDeepStarfield(): void {
@@ -207,9 +218,11 @@ export class PrimeRadiantEngine {
     if (this.earthScene) this.earthScene.group.visible = scale === 'earth';
     if (this.wormholeScene) this.wormholeScene.group.visible = scale === 'wormhole';
     if (this.galaxyScene) this.galaxyScene.group.visible = scale === 'galaxy';
+    if (this.intergalacticScene) this.intergalacticScene.group.visible = scale === 'intergalactic';
 
     // Tune HDR bloom subtly per cosmic scale
-    this.bloomPass.strength = scale === 'galaxy' ? 0.62 : scale === 'wormhole' ? 0.54 : 0.46;
+    this.bloomPass.strength =
+      scale === 'intergalactic' ? 0.68 : scale === 'galaxy' ? 0.62 : scale === 'wormhole' ? 0.54 : 0.46;
 
     const preset = CAMERA_PRESETS[scale];
     this.targetCamPos.copy(preset.pos);
@@ -229,9 +242,9 @@ export class PrimeRadiantEngine {
     this.wormholeScene?.setDoctrine(doctrine);
   }
 
-  public startSkirmish(): void {
+  public startSkirmish(targetSystemName = 'Proxima Aperture'): void {
     this.ensureScene('wormhole');
-    this.wormholeScene?.startSkirmish();
+    this.wormholeScene?.startSkirmish(targetSystemName);
   }
 
   public stopSkirmish(): void {
@@ -276,7 +289,9 @@ export class PrimeRadiantEngine {
         ? this.earthScene?.group
         : this.currentScale === 'wormhole'
           ? this.wormholeScene?.group
-          : this.galaxyScene?.group;
+          : this.currentScale === 'galaxy'
+            ? this.galaxyScene?.group
+            : this.intergalacticScene?.group;
     if (!activeGroup) return;
 
     const hits = this.raycaster.intersectObjects(activeGroup.children, true);
@@ -323,6 +338,8 @@ export class PrimeRadiantEngine {
       }
     } else if (this.currentScale === 'galaxy' && this.galaxyScene) {
       this.galaxyScene.update(dt, elapsed);
+    } else if (this.currentScale === 'intergalactic' && this.intergalacticScene) {
+      this.intergalacticScene.update(dt, elapsed);
     }
 
     if (this.transitioning) {

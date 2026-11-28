@@ -1,0 +1,12 @@
+{
+  "name": "prime-radiant-sector-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Authoritative WebSocket Sector Mesh server for PRIME RADIANT persistent multiplayer galaxies.",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.1"
+  }
+}

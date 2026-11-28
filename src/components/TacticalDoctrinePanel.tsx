@@ -24,7 +24,7 @@ export function TacticalDoctrinePanel({
       <div className="panel-header">
         <div>
           <div className="panel-eyebrow font-mono">REAL-TIME 3D TACTICAL ARENA</div>
-          <div className="panel-title font-display">Proxima Aperture Defense</div>
+          <div className="panel-title font-display">{battle.targetSystemName}</div>
         </div>
         <button
           type="button"

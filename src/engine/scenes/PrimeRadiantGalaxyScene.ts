@@ -35,7 +35,7 @@ export class PrimeRadiantGalaxyScene {
   }
 
   public syncProgress(sync: VisualProgressSync): void {
-    this.applyCrisisOutcome(sync.crisisOutcome);
+    this.applyCrisisOutcome(sync.muleActive ? 'war' : sync.crisisOutcome);
     // Highlight player-claimed star systems with radiant cyan-gold rings
     this.starHalos.forEach((ring, sysId) => {
       const claimed = sync.claimedSystems.includes(sysId);
