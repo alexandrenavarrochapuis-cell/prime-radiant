@@ -1,0 +1,233 @@
+import { DoctrineInfo, EncyclopediaEntry, SeldonCrisisChoice } from '../types/game';
+
+export const DOCTRINES: DoctrineInfo[] = [
+  {
+    id: 'CONDUIT_DENIAL',
+    name: 'Conduit Denial',
+    shortDesc: 'Long-range standoff & Casimir disruption',
+    tacticalEffect: 'Vanguard cruisers maintain 18km orbital standoff, firing kinetic rail slugs at Imperial Casimir disruptors.',
+    asimovQuote: 'Control the aperture, and you control the empire.',
+  },
+  {
+    id: 'PHALANX_AEGIS',
+    name: 'Phalanx Aegis',
+    shortDesc: 'Tight laser point-defense dome',
+    tacticalEffect: 'Ships tighten into an interlocking tetrahedral shield, cutting incoming damage by 45% while bleeding radiator heat.',
+    asimovQuote: 'Survival buys time for the equations to converge.',
+  },
+  {
+    id: 'RELATIVISTIC_FLANK',
+    name: 'Relativistic Flank',
+    shortDesc: 'High delta-v split-vector pincer',
+    tacticalEffect: 'High-thrust fusion burn slingshots around the wormhole gravity well to strike enemy heat radiators from behind.',
+    asimovQuote: 'Imperial command reacts in minutes; autonomous AI strikes in milliseconds.',
+  },
+  {
+    id: 'ASYMMETRIC_SWARM',
+    name: 'Von Neumann Swarm',
+    shortDesc: '120+ autonomous micro-drones overwhelm locks',
+    tacticalEffect: 'Deploys self-coordinating robotic interceptor clouds that saturate enemy point-defense and shred outer hulls.',
+    asimovQuote: 'Quantity coordinated by quantum logic becomes its own quality.',
+  },
+];
+
+export const ENCYCLOPEDIA: Record<string, EncyclopediaEntry> = {
+  earth_cradle: {
+    id: 'earth_cradle',
+    title: 'Earth 2035 — The Cradle',
+    subtitle: 'Protected Sanctuary & Shared Exodus Launchpad',
+    scienceTier: 'Established 2026-2035',
+    summary:
+      'Every human civilization in PRIME RADIANT begins here in 2035. Rather than letting early players destroy Earth on Day 1, the planet acts as a protected diplomatic core and launch charter hub.',
+    realScience:
+      'Converging breakthroughs in fault-tolerant quantum computers, embodied robotics, and D-He3 fusion lift humanity off Earth\'s steep 9.8 m/s² gravity well.',
+    gameplayRole:
+      'Complete Act I here by spinning up orbital fabrication, training your AI Regent, and constructing your first Seed Ark before jumping into the shared Milky Way.',
+    metrics: [
+      { label: 'Gravity Well', value: '1.00 g (9.81 m/s²)' },
+      { label: 'Orbit Escape Δv', value: '11.19 km/s' },
+      { label: 'Sanctuary Status', value: 'Protected Core' },
+    ],
+  },
+  orbital_ring: {
+    id: 'orbital_ring',
+    title: 'Segmented Orbital Ring',
+    subtitle: 'Electromagnetic Launch & Assembly Backbone',
+    scienceTier: 'Near-Future Engineering',
+    summary:
+      'A magnetically levitated superconducting ring encircling Low Earth Orbit, allowing robotic swarms to assemble colossal interstellar vessels without fighting atmospheric drag.',
+    realScience:
+      'First formalized by Paul Birch (1982): an active dynamic-compression structure supported by high-velocity rotor streams inside superconducting maglev tracks.',
+    gameplayRole:
+      'Slashes launch energy costs by 84% and unlocks continuous Von Neumann industrial drone production.',
+    metrics: [
+      { label: 'Altitude', value: '420 km LEO' },
+      { label: 'Launch Cost Drop', value: '-84% Δv' },
+      { label: 'Active Drones', value: '320 Units' },
+    ],
+  },
+  seed_ark: {
+    id: 'seed_ark',
+    title: 'Seed Ark "Seldon-01"',
+    subtitle: 'Fusion-Quantum Interstellar Colony Vessel',
+    scienceTier: 'Near-Future Engineering',
+    summary:
+      'Your civilization\'s first interstellar flag vessel. Carries 50,000 pioneers, a fault-tolerant Quantum-AI Core, closed-loop ecological biomes, and a starter Von Neumann foundry.',
+    realScience:
+      'Notice the glowing amber wings: in the vacuum of space there is no air for convection, so megawatt fusion drives must shed waste heat via incandescent thermal radiator fins.',
+    gameplayRole:
+      'Once assembly hits 100%, your Seed Ark transits the First Einstein-Rosen Aperture into your frontier sector of the shared multiplayer galaxy.',
+    metrics: [
+      { label: 'Propulsion', value: 'Inertial D-He3 Fusion' },
+      { label: 'Radiator Temp', value: '1,420 K (Amber)' },
+      { label: 'Crew & Genome Bank', value: '50,000 + Archive' },
+    ],
+  },
+  wormhole_aperture: {
+    id: 'wormhole_aperture',
+    title: 'Einstein-Rosen Aperture',
+    subtitle: 'Stabilized Morris-Thorne Traversable Wormhole',
+    scienceTier: 'Frontier Physics',
+    summary:
+      'A spherical three-dimensional throat in spacetime linking Sol to the Proxima / Terminus Frontier. Starlight bends dramatically around its gravitational lens.',
+    realScience:
+      'Based on the Morris-Thorne traversable wormhole metric (1988). Keeping the throat open against gravitational collapse requires negative energy density generated by Quantum Casimir Cavities.',
+    gameplayRole:
+      'The ultimate strategic chokepoint. Severing the superconducting Casimir ring\'s energy supply collapses the aperture—stranding rival fleets and triggering regional Dark Ages.',
+    metrics: [
+      { label: 'Throat Diameter', value: '1.8 km Spherical' },
+      { label: 'Upkeep Draw', value: '4.8 TW (Dyson Fed)' },
+      { label: 'Transit Time', value: '14.2 s Local' },
+    ],
+  },
+  exoplanet_terminus: {
+    id: 'exoplanet_terminus',
+    title: 'Proxima-IV (Twilight Arcology)',
+    subtitle: 'Tidally-Locked Habitable Exoplanet',
+    scienceTier: 'Established 2026-2035',
+    summary:
+      'Orbiting close to a red dwarf star, one hemisphere faces perpetual ocean daylight while the far side locks in glacial night. Humanity thrives inside glowing geodesic cities along the temperate twilight ring.',
+    realScience:
+      'JWST & TESS observations show rocky M-dwarf exoplanets frequently become tidally locked ("eyeball worlds"), concentrating habitable liquid climates along the terminator band.',
+    gameplayRole:
+      'High robotic mining yields and ideal low-noise locations for deep-space Quantum-AI Psychohistory vaults.',
+    metrics: [
+      { label: 'Surface Gravity', value: '1.14 g' },
+      { label: 'Habitable Zone', value: 'Twilight Terminator' },
+      { label: 'Arcology Domes', value: '14 Online' },
+    ],
+  },
+  seldon_crisis_node: {
+    id: 'seldon_crisis_node',
+    title: 'Seldon Crisis Convergence',
+    subtitle: 'Psychohistorical Singularity — Galactic Rim',
+    scienceTier: 'Frontier Physics',
+    summary:
+      'Live Quantum-AI statistical modeling detects an unavoidable socio-economic collision across 42 nearby player civilizations. Military force alone carries a 71% risk of triggering Imperial Entropy.',
+    realScience:
+      'Inspired directly by Isaac Asimov\'s Foundation trilogy: modeling billions of interacting human agents via statistical mechanics, game theory, and nonlinear network dynamics.',
+    gameplayRole:
+      'Open the Crisis Card to steer your civilization via Scientific Monopoly, Merchant Trade Leverage, Covert Second-Foundation Nudges, or Total War.',
+    metrics: [
+      { label: 'Convergence Window', value: '62h Slow-Burn' },
+      { label: 'Affected Pop.', value: '18.4 Billion' },
+      { label: 'Entropy Risk', value: 'CRITICAL' },
+    ],
+  },
+};
+
+export const SELDON_CRISIS_CHOICES: SeldonCrisisChoice[] = [
+  {
+    id: 'science',
+    title: 'I. The Hardin Protocol (Scientific Monopoly)',
+    pillar: 'Book 1 — Foundation · Knowledge Leverage',
+    description:
+      'License closed-loop fusion maintenance and Quantum-AI diagnostics to encircling frontier warlords—embedded with remote stewardship locks. Their own worlds become dependent on your technicians.',
+    stabilityDelta: +9.4,
+    darkAgeDelta: -11.0,
+    energyDelta: +180,
+    quantumDelta: +24,
+    tags: [
+      { label: '+9.4% Psychohistory Stability', tone: 'pos' },
+      { label: '-11% Dark Age Risk', tone: 'pos' },
+      { label: 'Asimov Canonical Path', tone: 'gold' },
+    ],
+    epilogue:
+      'Probability vectors shift to luminous gold. The encircling kingdoms dare not attack the sole keepers of their reactors—peace holds without a single relativistic volley.',
+  },
+  {
+    id: 'trade',
+    title: 'II. The Mallow Gambit (Merchant Princes)',
+    pillar: 'Book 1 — Foundation · Economic Hegemony',
+    description:
+      'Cut Wormhole Aperture toll tariffs for neutral traders while quietly cornering exotic Casimir-matter supply chains. Make war financially suicidal for the rival coalition.',
+    stabilityDelta: +6.8,
+    darkAgeDelta: -7.5,
+    energyDelta: +420,
+    quantumDelta: +10,
+    tags: [
+      { label: '+420 GW Trade Surplus', tone: 'pos' },
+      { label: '+6.8% Stability', tone: 'pos' },
+      { label: 'Economic Chokehold', tone: 'gold' },
+    ],
+    epilogue:
+      'Silver-blue trade filaments surge across the Rim. Rival governors defect to your Wormhole Exchange before their admirals can mobilize.',
+  },
+  {
+    id: 'covert',
+    title: 'III. The Hidden Equation (Second Foundation Nudge)',
+    pillar: 'Book 3 — Second Foundation · Covert Equilibrium',
+    description:
+      'Deploy undetectable algorithmic nudges across interstellar quantum-comms relays to fracture the enemy coalition\'s internal consensus from within.',
+    stabilityDelta: +12.2,
+    darkAgeDelta: -14.0,
+    energyDelta: -90,
+    quantumDelta: +45,
+    tags: [
+      { label: '+12.2% Stability', tone: 'pos' },
+      { label: '+45 Q-Flops Synthesis', tone: 'gold' },
+      { label: '-90 GW Covert Draw', tone: 'neg' },
+    ],
+    epilogue:
+      'No public treaty is signed—yet three border lords mysteriously recall their fleets. The Prime Radiant returns to razor-thin equilibrium.',
+  },
+  {
+    id: 'war',
+    title: 'IV. Relativistic Preemption (Total War)',
+    pillar: 'Human Nature · Brute Force Conquest',
+    description:
+      'Launch an immediate 3D fleet offensive through the Proxima Aperture to shatter rival Dyson collectors and annex their colonies by force.',
+    stabilityDelta: -8.5,
+    darkAgeDelta: +13.5,
+    energyDelta: -310,
+    quantumDelta: +5,
+    tags: [
+      { label: 'Immediate Sector Annexation', tone: 'gold' },
+      { label: '-8.5% Psychohistory Stability', tone: 'neg' },
+      { label: '+13.5% Dark Age Risk', tone: 'neg' },
+    ],
+    epilogue:
+      'Crimson shockwaves ripple across the Prime Radiant. You seize the Rim worlds, but thermal scars and colonial unrest spike Imperial Entropy across neighboring sectors.',
+  },
+];
+
+export interface RealStarNode {
+  id: string;
+  name: string;
+  catalog: string;
+  distanceLy: number;
+  spectral: string;
+  faction: 'Foundation' | 'Solar Cradle' | 'Merchant League' | 'Outer Empire' | 'Uncharted';
+  color: string;
+  pos: [number, number, number];
+}
+
+export const REAL_STAR_NODES: RealStarNode[] = [
+  { id: 'sol', name: 'Sol (Earth 2035)', catalog: 'G2V · Origin', distanceLy: 0, spectral: 'G2V', faction: 'Solar Cradle', color: '#fde68a', pos: [0, 0.2, 6.2] },
+  { id: 'proxima', name: 'Alpha Centauri / Proxima', catalog: 'M5.5Ve · First Gate', distanceLy: 4.24, spectral: 'M5V', faction: 'Foundation', color: '#38bdf8', pos: [4.8, 0.35, 8.6] },
+  { id: 'tau_ceti', name: 'Tau Ceti', catalog: 'G8V · Trade Hub', distanceLy: 11.9, spectral: 'G8V', faction: 'Merchant League', color: '#2dd4bf', pos: [-5.4, 0.3, 9.2] },
+  { id: 'trappist', name: 'TRAPPIST-1', catalog: 'M8V · 7 Worlds', distanceLy: 40.7, spectral: 'M8V', faction: 'Foundation', color: '#60a5fa', pos: [10.2, 0.4, 4.1] },
+  { id: 'sirius', name: 'Sirius Binary', catalog: 'A1V · Dyson Foundry', distanceLy: 8.6, spectral: 'A1V', faction: 'Merchant League', color: '#e0f2fe', pos: [-9.8, 0.25, 2.5] },
+  { id: 'vega', name: 'Vega Spire', catalog: 'A0V · Imperial Bastion', distanceLy: 25.0, spectral: 'A0V', faction: 'Outer Empire', color: '#c084fc', pos: [-7.5, 0.45, -7.8] },
+  { id: 'terminus', name: 'Terminus Rim (Crisis)', catalog: 'K1V · Seldon Node', distanceLy: 48200, spectral: 'K1V', faction: 'Uncharted', color: '#f59e0b', pos: [14.2, 0.3, -4.6] },
+];
